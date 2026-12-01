@@ -15,8 +15,6 @@ services:
 
   api:                                   # este nome é o host usado no nginx.conf do front
     image: ghcr.io/alexsandermarchi/tourguide-api:latest
-    labels:
-      - com.centurylinklabs.watchtower.enable=true
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/${DB_NAME}
       SPRING_DATASOURCE_USERNAME: root
@@ -31,23 +29,10 @@ services:
 
   front:
     image: ghcr.io/alexsandermarchi/tourguide:latest
-    labels:
-      - com.centurylinklabs.watchtower.enable=true
     ports:
       - "3000:8080"
     depends_on:
       - api
-    restart: unless-stopped
-
-  watchtower:                            # verifica o GHCR e atualiza api e front sozinho
-    image: containrrr/watchtower
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    environment:
-      WATCHTOWER_POLL_INTERVAL: 300
-      WATCHTOWER_LABEL_ENABLE: "true"
-      WATCHTOWER_CLEANUP: "true"
-      DOCKER_API_VERSION: "1.44"
     restart: unless-stopped
 
 volumes:
